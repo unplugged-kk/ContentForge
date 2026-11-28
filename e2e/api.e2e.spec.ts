@@ -202,6 +202,9 @@ test.describe("YouTube to Post API", () => {
     // on the credential signal so genuine failures still fail.
     if (!res.ok()) {
       const probe = await res.text();
+      if (res.status() === 503 && probe.includes("ai_unconfigured")) {
+        test.skip(true, "AI provider is not configured in this environment");
+      }
       if (/api key|API key|invalid_api_key|unauthorized|401/i.test(probe)) {
         test.skip(true, "requires real AI credentials (absent in this environment)");
       }

@@ -3077,7 +3077,11 @@ Separate tweets with "---". Do NOT add numbering (system handles it).` },
       const tweets = numbered.map((content) => ({ content, charCount: content.length }));
       res.json({ tweets, model: MODELS.TEXT });
     } catch (err: any) {
-      console.error(err); res.status(500).json({ message: "Internal server error" });
+      console.error(err);
+      if (typeof err?.message === "string" && err.message.startsWith("No API key for provider ")) {
+        return res.status(503).json({ code: "ai_unconfigured", message: "AI provider is not configured" });
+      }
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 

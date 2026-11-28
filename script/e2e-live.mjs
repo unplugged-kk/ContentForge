@@ -232,6 +232,12 @@ async function startApp() {
       // periodic tick (not just the HTTP dispatch endpoint) is exercised.
       CONTENT_SCHEDULER_ENABLED: "1",
       CONTENTFORGE_E2E_SERVER: "1",
+      // The registered owner has no connected account. Fixture credentials are
+      // allowed only in this process. Production stays fail-closed.
+      ALLOW_ENV_CHANNEL_FALLBACK: "1",
+      ALLOW_ENV_XQUICK_FALLBACK: "1",
+      // One scenario approves through trusted automation. The default remains off.
+      ALLOW_TRUSTED_AUTOMATION: "1",
       // A developer .env may enable Jev gates. dotenv does not override these,
       // so the harness stays on the same decision surface CI uses.
       JEV_DECISION_ENGINE_ENABLED: "0",

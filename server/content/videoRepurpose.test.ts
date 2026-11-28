@@ -185,12 +185,22 @@ describe("openshorts adapter", () => {
           return new Response("{}", { status: 200 });
         }
         if (url.endsWith("/api/process")) {
+          // AbortSignal.timeout() does not keep the event loop alive. On Node 20
+          // the test runner then treats the still-pending submit as a cancelled
+          // suite. A ref'd timer lets that abort fire, and settles the mock if
+          // the signal never arrives.
           await new Promise((_, reject) => {
+            let settled = false;
             const fail = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              init?.signal?.removeEventListener("abort", fail);
               const err = new Error("The operation was aborted");
               err.name = "AbortError";
               reject(err);
             };
+            const timer = setTimeout(fail, 50);
             if (init?.signal?.aborted) fail();
             else init?.signal?.addEventListener("abort", fail);
           });

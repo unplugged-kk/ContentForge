@@ -6,23 +6,23 @@ Verified 2026-11-28 from `git` and GitHub Actions. This file is the current snap
 
 ## Product tip
 
-- `origin/main` is `ae8ced249b48b64551d8a1776bdc4cba19eb289d` (2026-11-28 15:20 +0530).
-- That commit is the merge of [pull request 7](https://github.com/unplugged-kk/ContentForge/pull/7), "Productize the research-to-export workflow and close the security gaps".
-- The local `main` ref on this machine was still `0dca955` at discovery, 16 commits behind `origin/main`. Fast-forward it after `git fetch`. Do not reset.
-- The register was introduced in `ba2af6e` on `docs/agent-governance`, from `ae8ced2`. Later commits on that branch only correct this page and the sync script. `git log origin/main..HEAD` is the docs range. No application source changed.
+- `origin/main` is `0d67957fc6b06c491e5f9688fb8c1035867ce38a`, the merge of pull request 8. Pull request 7 remains `ae8ced249b48b64551d8a1776bdc4cba19eb289d`.
+- Actions on that tip: [run 46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392). Unit, database, and Playwright failed. Live E2E was still running when this page was written. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded.
+- The fix branch is `work/ci-stabilize`, cut from `0d67957`. It is not merged. The product commit on that branch is recorded in [`ACTIVE_WORK.md`](ACTIVE_WORK.md) after it exists. This page names it once `git log -1` is that commit.
 
 ## Tests
 
-Not re-run in the session that wrote this page.
+Local evidence is on `work/ci-stabilize` before that branch was pushed. Actions on the branch is the gate. A local pass does not close CF-CI.
 
 | Check | Evidence | Result |
 |---|---|---|
-| `npm run test:unit` recorded by commit `341ef67` | that commit message | 1305 passed, 0 failed, plus a clean `tsc` and `npm run build`. Author's measurement, not repeated here. |
-| Unit Tests on `ae8ced2` | [Actions run 46132320299](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320299) | Failed. Reporter: 1296 pass, 0 fail, 9 cancelled, exit 1. Hung promises in `server/content/videoRepurpose.test.ts`. |
-| DB Integration Tests, same run | same run | Failed. 384 pass, 5 fail. Failures include missing `ENCRYPTION_KEY` or `SESSION_SECRET`, and "legacy NULL-attributed rows remain visible". |
-| E2E Tests, same run | same run | Failed. Playwright line: 4 failed, 273 passed. Log also shows missing `AI_API_KEY`, production `ENCRYPTION_KEY` refusal, and `no_sourced_evidence`. |
-| Live E2E, same run | same run | Failed. Summary line: 173 passed, 20 failed. Two of the 20 lines are missing xQuick credentials. Others are timeouts, a trusted-automation 403, a missing likes fixture, and `reading 'id'` errors. Not one cause. |
-| Migration Guard on the main push | [Actions run 46132320278](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320278) | Success, about 40 seconds. |
+| `npm run test:unit` on Node 20.20.2 | local binary `/tmp/node-v20.20.2-darwin-arm64`, 2026-11-28 | 1305 pass, 0 fail, 0 cancelled, 2 skipped. The nine cancelled tests in `videoRepurpose.test.ts` now finish. |
+| `./node_modules/.bin/tsc --noEmit` | same tree | Exit 0. |
+| `make test-db` | disposable Postgres `127.0.0.1:5434/contentforge_test`, `TEST_DATABASE_URL` set | 389 pass, 0 fail, 0 skipped. The NULL-owner case expects 404 for both users. |
+| Targeted Playwright | research intake, both secret-exposure cases, YouTube generate-post, after `npm run build`, test encryption key, empty AI keys | 4 passed, 1 skipped. The skip is generate-post on `ai_unconfigured`. |
+| Unit, DB, Playwright on `0d67957` | [run 46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392) | Failed. Those jobs do not contain this branch. |
+| Live E2E on `ae8ced2` | [run 46132320299](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320299) | 173 pass, 20 fail. Classified in [`BUGS.md`](BUGS.md). The `0d67957` live job was still running. |
+| Migration Guard on `0d67957` | [run 46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) | Success. |
 
 ## Working tree at discovery
 
@@ -37,14 +37,14 @@ Not re-run in the session that wrote this page.
 Done means merged, not "CI is green".
 
 - Merged: productization increments INC-01 through INC-10, the six backlog gaps in `341ef67`, and the security commits `203a95d` and `b762d54`. Detail is in [`product-discovery/BACKLOG.md`](product-discovery/BACKLOG.md).
-- Current: make the unit and database jobs on `main` green. That is `CF-CI` in [`ACTIVE_WORK.md`](ACTIVE_WORK.md).
-- Blocked on the owner: founder pilot sessions in [`product-discovery/PILOT_RUNBOOK.md`](product-discovery/PILOT_RUNBOOK.md), live X publishing, and GitHub branch protection.
+- Current: `CF-CI` on `work/ci-stabilize`. Local unit and database suites passed. Playwright, live e2e, and the Actions run on this branch are still open.
+- Owner checklist, separate from the coding backlog: [`CHECKLIST.md`](CHECKLIST.md). Founder sessions, the NULL `user_id` backfill, one restore drill, branch protection, and xQuick terms. The agent does not run the backfill.
 - Deferred: Jev flags, MCP server, Agent Reach, multi-tenant billing. Decision `DEC-08`.
 - Inactive: marketing-site visual match. Last number on file is 46% on 2026-11-11 in the root [`../HANDOVER.md`](../HANDOVER.md). Not remeasured.
 
 ## Next action
 
-Fix `CF-CI`. Do not open a new product feature while unit and database CI fail on `main`.
+Push `work/ci-stabilize` and read the Actions run. Do not merge it, and do not open a product feature, until that run is green. Owner steps stay on the owner checklist.
 
 ## Docs that are easy to misread
 

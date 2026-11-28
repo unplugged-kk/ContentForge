@@ -10,7 +10,7 @@
  * - owner B gets non-leaking 404 on every A row (read AND state-changing),
  *   and cannot branch (opportunity/job/schedule/story) from A's rows;
  * - owner A still reaches every own row (no lockout from the 30.2 checks);
- * - legacy NULL-attributed rows remain visible (documented bridge, pinned).
+ * - legacy NULL-attributed rows are hidden from every signed-in user.
  *
  * Requires TEST_DATABASE_URL (skipped otherwise). Uses unique owner ids per
  * run; cleans up its rows afterwards.
@@ -243,8 +243,10 @@ describeDb("owner isolation across story/content routers (db, HTTP boundary)", (
     }
   });
 
-  it("legacy NULL-attributed rows remain visible (documented bridge)", async () => {
-    const res = await api("b", "GET", `/api/artifacts/${ids.legacyArtifact}`);
-    assert.equal(res.status, 200);
+  it("legacy NULL-attributed rows are hidden from every signed-in user", async () => {
+    const asOwner = await api("a", "GET", `/api/artifacts/${ids.legacyArtifact}`);
+    assert.equal(asOwner.status, 404);
+    const asOther = await api("b", "GET", `/api/artifacts/${ids.legacyArtifact}`);
+    assert.equal(asOther.status, 404);
   });
 });

@@ -28,13 +28,18 @@ test("Discover intake persists a research source and shows the job in history", 
   const databaseUrl = process.env.DATABASE_URL;
   expect(databaseUrl, "DATABASE_URL").toBeTruthy();
 
+  const me = await page.request.get("/api/auth/me");
+  expect(me.ok(), await me.text()).toBeTruthy();
+  const ownerId = (await me.json()).id as number;
+  expect(Number.isInteger(ownerId)).toBeTruthy();
+
   const feed = await startFeed();
   const client = new pg.Client({ connectionString: databaseUrl });
   await client.connect();
   await client.query("delete from rss_sources where name = $1", ["e2e-ui-intake"]);
   const inserted = await client.query(
-    "insert into rss_sources (name, feed_url, is_active) values ($1, $2, true) returning id",
-    ["e2e-ui-intake", `http://localhost:${FEED_PORT}/feed.xml`],
+    "insert into rss_sources (name, feed_url, is_active, user_id) values ($1, $2, true, $3) returning id",
+    ["e2e-ui-intake", `http://localhost:${FEED_PORT}/feed.xml`, ownerId],
   );
   const feedId = inserted.rows[0].id as number;
 

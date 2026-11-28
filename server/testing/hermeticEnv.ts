@@ -16,7 +16,15 @@
  * for reasons that read as product bugs. Every credential and flag is therefore
  * removed once, here. A test that needs one sets it inside the test itself, which
  * is the only place it is visible.
+ *
+ * Encryption is the exception. `script/test-db-guard.ts` pins a key in its own
+ * process, which exits before the suite starts, so CI reached `encryptSecret`
+ * with neither ENCRYPTION_KEY nor SESSION_SECRET. The pin below is the same
+ * 32 zero-byte test key, and only fills the variable when it is unset.
  */
+import { pinTestEncryptionKey } from "./testIsolation";
+
+pinTestEncryptionKey();
 
 /** Ambient variables that must never reach a test process. */
 const NON_HERMETIC = [
