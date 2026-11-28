@@ -10,7 +10,7 @@ Open items have evidence from 2026-11-28. Older defects that pull request 7 clai
 - Cause. The mock waits on `AbortSignal.timeout()`. That signal does not keep the Node 20 event loop alive, so the runner cancels the file when the loop goes idle. Node 24 happens to let the abort fire. Supported runtime is Node 20 (`package.json` engines, `Dockerfile`).
 - Fix on `work/ci-stabilize`. The test mock keeps a ref'd timer so the Node 20 event loop stays alive. Only the abort listener rejects with `AbortError`. If the timer fires, the test fails. Production `server/content/videoRepurpose.ts` is unchanged.
 - Evidence. Node 20.20.2, full `npm run test:unit` before the review follow-up: 1305 pass, 0 fail, 0 cancelled, 2 skipped. After the follow-up, the file alone: 16 pass, 0 cancelled. The timeout case finished in about 22ms, so the signal fired.
-- Status. Fixed on the branch. Open until that branch's Unit job passes.
+- Status. Closed on `aef2e6d`. Unit job passed on [run 46157258330](https://github.com/unplugged-kk/ContentForge/actions/runs/46157258330) and [run 46157261624](https://github.com/unplugged-kk/ContentForge/actions/runs/46157261624).
 
 ## BUG-2 Database CI, five failures
 
@@ -21,7 +21,7 @@ Open items have evidence from 2026-11-28. Older defects that pull request 7 clai
 - NULL rows. The owner-isolation test expected HTTP 200 for a legacy artifact with `user_id` NULL. The route returns 404. That 404 is the isolation rule. `isForeignRow` is true when `row.userId !== ownerId`, and NULL fails that match. Returning 200 would let every signed-in user read unowned rows.
 - Fix on `work/ci-stabilize`. `server/testing/hermeticEnv.ts` pins the 32-zero-byte test key when the variable is unset. The database job in `.github/workflows/e2e.yml` sets the same key. The test now expects 404 for owner A and owner B. `GET /api/opportunities/:id/artifacts` and the story opportunity list drop rows that fail `isForeignRow`, so a NULL artifact is not returned through the parent the caller owns. Decision DEC-14. Production still refuses to boot without `ENCRYPTION_KEY`.
 - Evidence. `make test-db` on `127.0.0.1:5434/contentforge_test` with `TEST_DATABASE_URL` set: 389 pass, 0 fail, 0 skipped. After the list filter, `ownerIsolation.dbtest.ts`: 5 pass, 0 fail. The legacy id is absent from owner A's artifact list, and A's own artifact is still present.
-- Status. Fixed on the branch. Open until the database job on that branch passes. The production NULL backfill is an owner step, not this bug.
+- Status. Closed on `aef2e6d`. The database job passed on both runs above. The production NULL backfill is an owner step, not this bug.
 
 ## BUG-3 Playwright e2e on main
 
@@ -32,7 +32,7 @@ Open items have evidence from 2026-11-28. Older defects that pull request 7 clai
 - `e2e/api.e2e.spec.ts` generate-post. No `AI_API_KEY` in CI. The route caught the missing-key error and returned a generic 500, so the skip regex never matched. The route now returns 503 `{ code: "ai_unconfigured" }` only when the message starts with `No API key for provider `. The body does not name the env var. The spec skips on that code. Any other non-OK response still fails.
 - `e2e/agent-publish.e2e.spec.ts` timed out once and was flaky. Not one of the four hard failures. Watch it on the next run.
 - Evidence. After `npm run build`, with the test encryption key and empty AI keys, those four cases were 4 passed and 1 skipped. The skip is generate-post on `ai_unconfigured`. The server log showed `No API key for provider "default"`.
-- Status. Fixes are on the branch. Open until the Playwright job on the branch passes.
+- Status. Closed on `aef2e6d`. Playwright passed: 276 passed, 2 skipped, 1 flaky. The flake is `e2e/agent-publish.e2e.spec.ts`, a 180s timeout that recovered on retry. The job was green. It is not a new product defect.
 
 ## BUG-4 Live e2e, 20 of 193 checks failed
 
@@ -43,7 +43,7 @@ Open items have evidence from 2026-11-28. Older defects that pull request 7 clai
 - Fixture analytics did not persist likes. Not separately fixed. Re-check on the next live run. It may be a cascade of the unpublished result.
 - Threads, Instagram image, carousel, reel, and their performance-signal checks. Timeouts in the same credential-fallback class. Re-check after the flag. Do not add real tokens.
 - F2 provider-grant timeout. Not classified beyond the log line. Re-read if it remains after the env fix.
-- Status. Harness flags are on the branch. Open until the live job on that branch is green, or a remaining failure is classified here with a reason. Do not add real xQuick keys.
+- Status. Closed on `aef2e6d`. Live e2e passed in 12m27s on the push run and 11m24s on the pull-request run. No remaining failure was left unclassified. Do not add real xQuick keys.
 
 ## Not a bug, do not "fix" by deleting
 

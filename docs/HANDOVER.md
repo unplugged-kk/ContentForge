@@ -4,7 +4,9 @@ Written 2026-11-28. The previous handover is [`archive/HANDOVER-2026-11-11.md`](
 
 ## Current session, CI stabilization
 
-Branch `work/ci-stabilize`, parent `origin/main` `0d67957`. First fix is `6c8b158`. Review follow-up is `1e722b4`. Not merged. Not deployed. The Actions run for `b0d87aa` is superseded by the follow-up push.
+Branch `work/ci-stabilize` at `aef2e6d`, parent `origin/main` `0d67957`. First fix is `6c8b158`. Review follow-up is `1e722b4`. Not merged. Not deployed.
+
+Actions on `aef2e6d` passed twice. Push run [46157258330](https://github.com/unplugged-kk/ContentForge/actions/runs/46157258330): unit 1m11s, database 5m46s, Playwright 5m14s, live e2e 12m27s. Pull-request run [46157261624](https://github.com/unplugged-kk/ContentForge/actions/runs/46157261624) passed the same four jobs. Migration Guard passed. Playwright reported 276 passed, 2 skipped, and 1 flaky (`e2e/agent-publish.e2e.spec.ts` timed out once and passed on retry). Draft pull request [9](https://github.com/unplugged-kk/ContentForge/pull/9) is the merge candidate. The owner merges it. This session does not.
 
 `origin/main` Actions [46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392) failed unit, database, and Playwright. Live E2E on that run had not finished. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded. Causes and the branch fixes are in [`BUGS.md`](BUGS.md). Decision DEC-14 closes the NULL-row read bridge.
 
@@ -105,9 +107,9 @@ Left untouched:
 
 ## Next session
 
-1. Read the Actions run for `work/ci-stabilize`. Update [`STATUS.md`](STATUS.md), [`ACTIVE_WORK.md`](ACTIVE_WORK.md), and [`BUGS.md`](BUGS.md) with the run id, URL, and whatever is still red.
-2. Do not merge. Do not deploy. Do not run the NULL backfill.
-3. Owner work stays on the Owner checklist in [`CHECKLIST.md`](CHECKLIST.md). Engineering is finished only when the applicable jobs on the branch are green.
+1. The owner reviews draft pull request 9. The applicable jobs on `aef2e6d` are green. This session does not merge.
+2. Do not deploy. Do not run the NULL backfill.
+3. Owner work stays on the Owner checklist in [`CHECKLIST.md`](CHECKLIST.md).
 
 ## Commands
 

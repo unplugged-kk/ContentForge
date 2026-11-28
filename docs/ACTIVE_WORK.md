@@ -8,9 +8,9 @@ Last verified: 2026-11-28.
 
 | Workstream | Status | Owner | Next action |
 |---|---|---|---|
-| CF-CI CI on origin/main | In progress on `work/ci-stabilize` | This session | Push the branch, then read its Actions run. Do not merge. |
-| CF-PROD Productization | Merged, CI red | No active owner | Do not reopen INC-01 to INC-10. CI is CF-CI. |
-| CF-M3 Founder pilot | Blocked on owner | Owner | Decide whether red CI blocks the first PILOT_RUNBOOK session. |
+| CF-CI CI on origin/main | Green on `work/ci-stabilize` at `aef2e6d`. Not merged. | Owner | Review pull request 9. Merge is the owner's decision. |
+| CF-PROD Productization | Merged. Fix-branch CI is green. `origin/main` is still the red tip. | No active owner | Do not reopen INC-01 to INC-10. |
+| CF-M3 Founder pilot | Owner checklist | Owner | Branch CI no longer blocks the sessions. Merge, the backfill, and the other owner steps stay with the owner. |
 | CF-GOV Agent context | Done for this repo | This session, reviewed | Use `script/agent-context.sh sync` before the next task. Next task is CF-CI. |
 | CF-DEFER Jev, MCP, Agent Reach, billing | Deferred | Nobody | Leave them. Decision DEC-08. |
 | CF-SITE Marketing site visual match | Inactive | Unassigned | Last measured 46% on 2026-11-11. Recheck only if the owner asks. |
@@ -24,17 +24,17 @@ Last verified: 2026-11-28.
 
 - Objective. Unit, database, Playwright, and live e2e jobs pass on the main candidate. Credential-gated live checks stay explicit.
 - Why. Pull request 7 and pull request 8 left those jobs red on `origin/main`.
-- Status. Fixes are on `work/ci-stabilize`, parent `0d67957`. Local unit, database, and the targeted Playwright specs passed. The Actions URL goes in this row after the push.
+- Status. Green on `work/ci-stabilize` at `aef2e6d`. Not merged. `origin/main` is still `0d67957`.
 - Branch. `work/ci-stabilize`. Do not commit on `main`.
-- Pull request. Not opened yet. Do not merge without the owner.
+- Pull request. Draft [9](https://github.com/unplugged-kk/ContentForge/pull/9). Do not merge without the owner.
 - Latest commit on `origin/main`. `0d67957fc6b06c491e5f9688fb8c1035867ce38a`.
 - Fix commit. `6c8b158b1297cd8099db221b57c6c797c30a7dbd` on `work/ci-stabilize`. Review follow-up `1e722b4`. The timeout mock no longer rejects on its own timer, and opportunity artifact lists hide NULL `user_id` rows.
 - Done. Node 20 cancel fixed in the test mock. Test encryption key pinned for the suite and set in all four jobs. NULL-owner test expects 404 (DEC-14). RSS fixture sets `user_id`. YouTube missing-key path returns 503 `ai_unconfigured`. Live harness opts into fixture credentials and trusted automation for its own process.
-- Remaining. Push, Actions run, then classify anything the live job still fails. Owner checklist is separate. Targeted Playwright already passed locally (4 passed, 1 skipped on `ai_unconfigured`).
+- Remaining. Owner merge of pull request 9, then the owner checklist. One Playwright spec, `e2e/agent-publish.e2e.spec.ts`, timed out once and passed on retry. The job was green.
 - Files. `server/content/videoRepurpose.test.ts`, `server/testing/hermeticEnv.ts`, `server/content/ownerIsolation.dbtest.ts`, `server/routes.ts`, `e2e/research-intake.e2e.spec.ts`, `e2e/api.e2e.spec.ts`, `script/e2e-live.mjs`, `.github/workflows/e2e.yml`. See [`BUGS.md`](BUGS.md).
 - Risk. A local pass is not the Actions result. `npm run test:db` without `TEST_DATABASE_URL` skips suites and still exits 0. `make test-db` sets the URL.
-- Next action. Finish the Playwright check, commit, push `work/ci-stabilize` only, open a draft pull request, and paste the run URL here.
-- Verified. 2026-11-28. Node 20.20.2 unit suite 1305 pass, 0 cancelled. `make test-db` 389 pass, 0 fail, 0 skipped. `tsc --noEmit` exit 0. Targeted Playwright 4 passed, 1 skipped. Actions on `0d67957`: [46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392).
+- Next action. Owner reviews pull request 9. Do not merge from this session. Do not deploy.
+- Verified. 2026-11-28. Push run [46157258330](https://github.com/unplugged-kk/ContentForge/actions/runs/46157258330) and pull-request run [46157261624](https://github.com/unplugged-kk/ContentForge/actions/runs/46157261624) on `aef2e6d`: unit, database, Playwright, and live e2e all passed. Migration Guard passed. Playwright was 276 passed, 2 skipped, 1 flaky.
 
 ## CF-PROD
 
