@@ -26,4 +26,16 @@ Run the checks that the change can affect. Do not skip a check in the required s
 
 ## Review
 
-Someone other than the author reads the diff for product changes. In this repo that role has been a fresh Wayfinder review against the diff and the test output, recorded in [`product-discovery/AGENT_COLLABORATION.md`](product-discovery/AGENT_COLLABORATION.md). The author does not mark the review done.
+Someone other than the author reads the diff for product changes. In this repo that role has been a fresh review against the diff and the test output, recorded in [`product-discovery/AGENT_COLLABORATION.md`](product-discovery/AGENT_COLLABORATION.md). The author does not mark the review done.
+
+## Owner checklist
+
+This list is not the coding backlog. An agent does not check these off by editing the repo, and does not run them against production.
+
+1. Five founder sessions in [`product-discovery/PILOT_RUNBOOK.md`](product-discovery/PILOT_RUNBOOK.md).
+2. One-operator backfill of rows whose `user_id` is NULL. The runbook is in [`HANDOVER.md`](HANDOVER.md). The owner runs it. The agent does not.
+3. One backup restore drill.
+4. GitHub branch protection on the unit, database, and migration-guard checks, after those checks are green.
+5. xQuick terms accepted before any live X publication.
+
+Deployment and public publishing are not on this list. Each one is a separate decision.

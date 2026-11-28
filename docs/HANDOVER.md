@@ -2,6 +2,75 @@
 
 Written 2026-11-28. The previous handover is [`archive/HANDOVER-2026-11-11.md`](archive/HANDOVER-2026-11-11.md). The root [`../HANDOVER.md`](../HANDOVER.md) is the 2026-11-11 marketing-site note, not this file.
 
+## Current session, CI stabilization
+
+Branch `work/ci-stabilize` at `aef2e6d`, parent `origin/main` `0d67957`. First fix is `6c8b158`. Review follow-up is `1e722b4`. Not merged. Not deployed.
+
+Actions on `aef2e6d` passed twice. Push run [46157258330](https://github.com/unplugged-kk/ContentForge/actions/runs/46157258330): unit 1m11s, database 5m46s, Playwright 5m14s, live e2e 12m27s. Pull-request run [46157261624](https://github.com/unplugged-kk/ContentForge/actions/runs/46157261624) passed the same four jobs. Migration Guard passed. Playwright reported 276 passed, 2 skipped, and 1 flaky (`e2e/agent-publish.e2e.spec.ts` timed out once and passed on retry). Draft pull request [9](https://github.com/unplugged-kk/ContentForge/pull/9) is the merge candidate. The owner merges it. This session does not.
+
+`origin/main` Actions [46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392) failed unit, database, and Playwright. Live E2E on that run had not finished. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded. Causes and the branch fixes are in [`BUGS.md`](BUGS.md). Decision DEC-14 closes the NULL-row read bridge.
+
+Local evidence before push:
+
+- Node 20.20.2 `npm run test:unit`: 1305 pass, 0 fail, 0 cancelled, 2 skipped.
+- `./node_modules/.bin/tsc --noEmit`: exit 0.
+- `make test-db` with `TEST_DATABASE_URL` on `127.0.0.1:5434/contentforge_test`: 389 pass, 0 fail, 0 skipped.
+
+Targeted Playwright after `npm run build`, with the test encryption key and empty AI keys: 4 passed, 1 skipped. The skip is YouTube generate-post on `ai_unconfigured`. The Actions run on this branch is the acceptance. Do not call CI green from the local counts.
+
+`stash@{0}` `phase-33.7 wip` was not opened.
+
+## Owner-only NULL user_id backfill
+
+The agent does not run this. There is no migration that assigns these rows on deploy. Expected row count is unknown until the owner runs the read-only count. Do not invent the count.
+
+Scope. Rows in public tables whose `user_id` column is nullable and currently NULL. Those rows are hidden from every signed-in user (DEC-14). The write assigns them to the single operator so that operator can see their own history.
+
+Preconditions.
+
+- Exactly one operator account. `SELECT id, email FROM users ORDER BY id;` If this returns more than one row, stop.
+- A fresh backup of the production database exists, and the owner can name the dump file.
+- Application writes are paused for the window.
+- The owner has already read the count output and written it down.
+
+Read-only impact. Run this on a backup restore, or with a role that cannot INSERT, UPDATE, or DELETE. It prints one SELECT per nullable `user_id` column. Run those statements. Do not pipe them into a write.
+
+```sql
+SELECT format(
+  'SELECT %L AS table_name, count(*) AS null_user_rows FROM %I WHERE user_id IS NULL;',
+  table_name,
+  table_name
+)
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND column_name = 'user_id'
+  AND is_nullable = 'YES'
+ORDER BY table_name;
+```
+
+Backup. Take the dump before the write. The rollback after COMMIT is restoring that dump. A later UPDATE cannot reconstruct which rows had been NULL if anything else wrote during the window.
+
+Transaction. Replace `:founder` with the single id from the users query. Include only tables whose count the owner accepts. Keep the transaction open until the verification counts are zero.
+
+```sql
+BEGIN;
+-- UPDATE <table> SET user_id = :founder WHERE user_id IS NULL;
+-- one statement per accepted table
+-- then the verification query below
+-- ROLLBACK until the counts match the written record
+-- COMMIT only then
+```
+
+Verification. For each updated table:
+
+```sql
+SELECT count(*) FROM <table> WHERE user_id IS NULL;
+```
+
+Zero is the expected result. Also confirm a second user, if one is created later, still receives 404 for those rows. The owner-isolation test already pins that 404.
+
+Owner execution. The owner runs the count, records it, pauses writes, takes the backup, runs the transaction, verifies, and commits. Paste the counts and the commit time into the pilot notes. The agent does not connect to production for this.
+
 ## What the previous product session left
 
 Pull request 7 merged to `origin/main` at `ae8ced2`. It contains the productization increments, the security fixes, and the CI jobs. Actions run [46132320299](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320299) then failed unit, database, Playwright, and live e2e. Migration Guard run [46132320278](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320278) succeeded.
@@ -38,10 +107,9 @@ Left untouched:
 
 ## Next session
 
-1. Run `script/agent-context.sh sync`.
-2. Continue `CF-CI` in [`ACTIVE_WORK.md`](ACTIVE_WORK.md). Branch from `origin/main`. `make test-db` is available for the disposable database on port 5434.
-3. Reproduce the unit hang, then the database encryption failures.
-4. Update this file, `STATUS.md`, and the CF-CI row with the commands you actually ran.
+1. The owner reviews draft pull request 9. The applicable jobs on `aef2e6d` are green. This session does not merge.
+2. Do not deploy. Do not run the NULL backfill.
+3. Owner work stays on the Owner checklist in [`CHECKLIST.md`](CHECKLIST.md).
 
 ## Commands
 

@@ -185,14 +185,28 @@ describe("openshorts adapter", () => {
           return new Response("{}", { status: 200 });
         }
         if (url.endsWith("/api/process")) {
+          // AbortSignal.timeout() does not keep the event loop alive. On Node 20
+          // the runner then cancels a still-pending submit. The timer only keeps
+          // the loop alive. A rejection that did not come from the signal fails
+          // the test, so removing the production timeout would not look green.
           await new Promise((_, reject) => {
-            const fail = () => {
+            let settled = false;
+            const onAbort = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
               const err = new Error("The operation was aborted");
               err.name = "AbortError";
               reject(err);
             };
-            if (init?.signal?.aborted) fail();
-            else init?.signal?.addEventListener("abort", fail);
+            const timer = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              init?.signal?.removeEventListener("abort", onAbort);
+              reject(new Error("process signal did not abort"));
+            }, 250);
+            if (init?.signal?.aborted) onAbort();
+            else init?.signal?.addEventListener("abort", onAbort);
           });
         }
         return new Response("no", { status: 500 });

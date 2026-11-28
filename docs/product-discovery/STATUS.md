@@ -51,6 +51,8 @@
 
 ## Owner-Only / Blocked Actions (Required Next Steps from Owner)
 
+The current owner list is the Owner checklist in [`../CHECKLIST.md`](../CHECKLIST.md), with the NULL-row runbook in [`../HANDOVER.md`](../HANDOVER.md). The numbered items below are the 2026-11-27 snapshot. Item 1 and item 6 are done. Pull request 7 and pull request 8 merged. `site/postiz-*.ts` is committed and unmounted.
+
 1. **Push branch & open Draft PR:** Push `work/productization-mvp` to `origin` and open a single Draft PR against `main` so GitHub Actions executes `Unit Tests`, `DB Integration Tests` (against ephemeral Postgres + `db:migrate`), `E2E Tests`, `Live E2E`, and `Schema/Migration Consistency`.
 2. **Verify GitHub Repository Security & Branch Protection:** Confirm GitHub Secret Scanning + Push Protection are enabled on the public repo and mark `Unit Tests`, `DB Integration Tests`, and `Schema/Migration Consistency` as required branch-protection checks.
 3. **Run local/CI `npm run test:db` and 1 VPS restore drill:** Confirm all DB integration tests pass against a disposable PostgreSQL instance (and inspect the one benign reverse-direction index `style_profiles_user_active_idx` noted in `DEC-12`), plus run one `make backup` → disposable restore drill before onboarding external pilots.
