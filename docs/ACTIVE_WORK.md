@@ -28,6 +28,7 @@ Last verified: 2026-11-28.
 - Branch. `work/ci-stabilize`. Do not commit on `main`.
 - Pull request. Not opened yet. Do not merge without the owner.
 - Latest commit on `origin/main`. `0d67957fc6b06c491e5f9688fb8c1035867ce38a`.
+- Fix commit. `6c8b158b1297cd8099db221b57c6c797c30a7dbd` on `work/ci-stabilize`.
 - Done. Node 20 cancel fixed in the test mock. Test encryption key pinned for the suite and set in all four jobs. NULL-owner test expects 404 (DEC-14). RSS fixture sets `user_id`. YouTube missing-key path returns 503 `ai_unconfigured`. Live harness opts into fixture credentials and trusted automation for its own process.
 - Remaining. Push, Actions run, then classify anything the live job still fails. Owner checklist is separate. Targeted Playwright already passed locally (4 passed, 1 skipped on `ai_unconfigured`).
 - Files. `server/content/videoRepurpose.test.ts`, `server/testing/hermeticEnv.ts`, `server/content/ownerIsolation.dbtest.ts`, `server/routes.ts`, `e2e/research-intake.e2e.spec.ts`, `e2e/api.e2e.spec.ts`, `script/e2e-live.mjs`, `.github/workflows/e2e.yml`. See [`BUGS.md`](BUGS.md).
