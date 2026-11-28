@@ -8,8 +8,8 @@ Open items have evidence from 2026-11-28. Older defects that pull request 7 clai
 - Where. [Run 46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392), job Unit Tests, commit `0d67957`. Same cancel on [run 46132320299](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320299) at `ae8ced2`.
 - What the log shows. `# pass 1296`, `# fail 0`, `# cancelled 9`, exit 1. All nine are `cancelledByParent` in `server/content/videoRepurpose.test.ts`, starting at the process-timeout case. Message: `Promise resolution is still pending but the event loop has already resolved`.
 - Cause. The mock waits on `AbortSignal.timeout()`. That signal does not keep the Node 20 event loop alive, so the runner cancels the file when the loop goes idle. Node 24 happens to let the abort fire. Supported runtime is Node 20 (`package.json` engines, `Dockerfile`).
-- Fix on `work/ci-stabilize`. The test mock keeps a ref'd 50ms timer so the abort can fire, and settles if the signal never arrives. Production `server/content/videoRepurpose.ts` is unchanged.
-- Evidence. Node 20.20.2, full `npm run test:unit`: 1305 pass, 0 fail, 0 cancelled, 2 skipped.
+- Fix on `work/ci-stabilize`. The test mock keeps a ref'd timer so the Node 20 event loop stays alive. Only the abort listener rejects with `AbortError`. If the timer fires, the test fails. Production `server/content/videoRepurpose.ts` is unchanged.
+- Evidence. Node 20.20.2, full `npm run test:unit` before the review follow-up: 1305 pass, 0 fail, 0 cancelled, 2 skipped. After the follow-up, the file alone: 16 pass, 0 cancelled. The timeout case finished in about 22ms, so the signal fired.
 - Status. Fixed on the branch. Open until that branch's Unit job passes.
 
 ## BUG-2 Database CI, five failures
@@ -19,8 +19,8 @@ Open items have evidence from 2026-11-28. Older defects that pull request 7 clai
 - Two causes, separate.
 - Encryption. `script/test-db-guard.ts` pins `ENCRYPTION_KEY` in a process that exits before the suite. CI never set the variable. `encryptSecret` then throws `ENCRYPTION_KEY or SESSION_SECRET must be set`. YouTube OAuth and legacy route isolation died on that throw.
 - NULL rows. The owner-isolation test expected HTTP 200 for a legacy artifact with `user_id` NULL. The route returns 404. That 404 is the isolation rule. `isForeignRow` is true when `row.userId !== ownerId`, and NULL fails that match. Returning 200 would let every signed-in user read unowned rows.
-- Fix on `work/ci-stabilize`. `server/testing/hermeticEnv.ts` pins the 32-zero-byte test key when the variable is unset. The database job in `.github/workflows/e2e.yml` sets the same key. The test now expects 404 for owner A and owner B. Decision DEC-14. Production still refuses to boot without `ENCRYPTION_KEY`.
-- Evidence. `make test-db` on `127.0.0.1:5434/contentforge_test` with `TEST_DATABASE_URL` set: 389 pass, 0 fail, 0 skipped.
+- Fix on `work/ci-stabilize`. `server/testing/hermeticEnv.ts` pins the 32-zero-byte test key when the variable is unset. The database job in `.github/workflows/e2e.yml` sets the same key. The test now expects 404 for owner A and owner B. `GET /api/opportunities/:id/artifacts` and the story opportunity list drop rows that fail `isForeignRow`, so a NULL artifact is not returned through the parent the caller owns. Decision DEC-14. Production still refuses to boot without `ENCRYPTION_KEY`.
+- Evidence. `make test-db` on `127.0.0.1:5434/contentforge_test` with `TEST_DATABASE_URL` set: 389 pass, 0 fail, 0 skipped. After the list filter, `ownerIsolation.dbtest.ts`: 5 pass, 0 fail. The legacy id is absent from owner A's artifact list, and A's own artifact is still present.
 - Status. Fixed on the branch. Open until the database job on that branch passes. The production NULL backfill is an owner step, not this bug.
 
 ## BUG-3 Playwright e2e on main

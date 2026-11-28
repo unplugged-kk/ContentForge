@@ -790,12 +790,13 @@ export function createContentRouter(deps: ContentApiDeps): Router {
     const storyId = parseId(req.query.storyId);
     if (storyId === null) return res.status(400).json({ message: "storyId query parameter is required" });
     try {
+      const ownerId = getUserId(req);
       const story = await deps.opportunities.stories.getStory(storyId);
-      if (!story || isForeignRow(story, getUserId(req))) {
+      if (!story || isForeignRow(story, ownerId)) {
         return res.status(404).json({ message: "Opportunity not found" });
       }
       const rows = await deps.content.listOpportunitiesByStory(storyId);
-      return res.json(rows.map(serializeOpportunity));
+      return res.json(rows.filter((row) => !isForeignRow(row, ownerId)).map(serializeOpportunity));
     } catch (error) {
       return next(error);
     }
@@ -840,12 +841,13 @@ export function createContentRouter(deps: ContentApiDeps): Router {
     const id = parseId(req.params.id);
     if (id === null) return res.status(400).json({ message: "Invalid opportunity id" });
     try {
+      const ownerId = getUserId(req);
       const opportunity = await deps.content.getOpportunity(id);
-      if (!opportunity || isForeignRow(opportunity, getUserId(req))) {
+      if (!opportunity || isForeignRow(opportunity, ownerId)) {
         return res.status(404).json({ message: "Opportunity not found" });
       }
       const rows = await deps.content.listArtifactsByOpportunity(id);
-      return res.json(rows.map(serializeArtifact));
+      return res.json(rows.filter((row) => !isForeignRow(row, ownerId)).map(serializeArtifact));
     } catch (error) {
       return next(error);
     }

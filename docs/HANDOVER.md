@@ -4,7 +4,7 @@ Written 2026-11-28. The previous handover is [`archive/HANDOVER-2026-11-11.md`](
 
 ## Current session, CI stabilization
 
-Branch `work/ci-stabilize` at `6c8b158b1297cd8099db221b57c6c797c30a7dbd`, parent `origin/main` `0d67957`. Not merged. Not deployed.
+Branch `work/ci-stabilize`, parent `origin/main` `0d67957`. First fix is `6c8b158`. A review of that diff found two holes, and the follow-up commit closes them. Not merged. Not deployed. The Actions run that was in progress for `b0d87aa` is superseded by the follow-up push.
 
 `origin/main` Actions [46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392) failed unit, database, and Playwright. Live E2E on that run had not finished. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded. Causes and the branch fixes are in [`BUGS.md`](BUGS.md). Decision DEC-14 closes the NULL-row read bridge.
 

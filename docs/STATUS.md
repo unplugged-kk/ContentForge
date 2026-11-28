@@ -8,7 +8,7 @@ Verified 2026-11-28 from `git` and GitHub Actions. This file is the current snap
 
 - `origin/main` is `0d67957fc6b06c491e5f9688fb8c1035867ce38a`, the merge of pull request 8. Pull request 7 remains `ae8ced249b48b64551d8a1776bdc4cba19eb289d`.
 - Actions on that tip: [run 46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392). Unit, database, and Playwright failed. Live E2E was still running when this page was written. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded.
-- The fix branch is `work/ci-stabilize` at `6c8b158b1297cd8099db221b57c6c797c30a7dbd`, cut from `0d67957`. It is not merged. Actions on this commit is the gate.
+- The fix branch is `work/ci-stabilize`, cut from `0d67957`. `6c8b158` is the first fix. The review follow-up is the later commit on this branch. It is not merged. Actions on the pushed tip is the gate.
 
 ## Tests
 

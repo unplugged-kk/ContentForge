@@ -248,5 +248,10 @@ describeDb("owner isolation across story/content routers (db, HTTP boundary)", (
     assert.equal(asOwner.status, 404);
     const asOther = await api("b", "GET", `/api/artifacts/${ids.legacyArtifact}`);
     assert.equal(asOther.status, 404);
+    const listed = await api("a", "GET", `/api/opportunities/${ids.opp}/artifacts`);
+    assert.equal(listed.status, 200);
+    const rows = (await listed.json()) as Array<{ id: number }>;
+    assert.equal(rows.some((row) => row.id === ids.artifact), true);
+    assert.equal(rows.some((row) => row.id === ids.legacyArtifact), false);
   });
 });
