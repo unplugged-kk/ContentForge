@@ -4,10 +4,12 @@ This is the register. Read it before starting, and update the row you touched be
 
 A row is current only when its evidence was checked. "Not reconciled" means the git facts were read and the product state was not.
 
-Last verified: 2026-11-28.
+Last verified: 2026-11-29.
 
 | Workstream | Status | Owner | Next action |
 |---|---|---|---|
+| CF-UI UI modernization | Today has one create action. Owner asked to merge `work/ui-modernize` | This session | Do not redesign unreviewed pages. Do not deploy. |
+| CF-VOICE Phase 24 | Not complete. Corpus empty. Comparison blocked. Included in the same merge | This session | Wait for creator samples and a spending cap. Do not generate. |
 | CF-CI CI on origin/main | Merged at `747a966` | Owner | Owner checklist. Do not deploy. |
 | CF-PROD Productization | Merged | No active owner | Do not reopen INC-01 to INC-10. |
 | CF-M3 Founder pilot | Owner checklist | Owner | Sessions, NULL backfill, restore drill, branch protection, and xQuick terms. Do not deploy. |
@@ -19,6 +21,25 @@ Last verified: 2026-11-28.
 | Artha | Not reconciled | Unassigned | Separate the canonical checkout from the Auth0 and beta checkouts. |
 | Hermes Mission Control | Not found as a repo | Unassigned | `~/.hermes` is config, plugins, and skills. No git root. |
 | AESP / Agent OS | Not found | Unassigned | No matching directory under the home folder at depth 3 on 2026-11-28. |
+
+## CF-UI
+
+- Objective. A coherent ContentForge interface, grounded in the running app and the reference DESIGN.md files, without a new framework or a copied brand.
+- Status. Baseline captured. Today now has one filled create action. Shell inset and Manage placement are in the merge the owner requested. Not deployed.
+- Branch. `work/ui-modernize` at `a6395de29878f9fbe3d20eebfee877f5ccadc6cc`. Upstream unset. No new commit.
+- Evidence. `docs/ui-modernization/`. After frames: `today-after-actions-dark-1440x900.png`, `1280x800`, `768x1024`, `390x844`.
+- Decision so far. Header "Create content" is the only create CTA. Research, Ask Agent, and Capture a link stay. Empty Attention keeps outline "Research a topic".
+- Next action. Do not redesign Create, Sources, Agent, Schedule, Insights, Settings, or Providers without a new reviewed defect. Do not deploy.
+- Verified. 2026-11-29. Screenshot files exist. Password field in the auth frame is masked.
+
+## CF-VOICE
+
+- Objective. Generated content that follows the creator's voice, without a second generation pipeline.
+- Status. Not complete. The style profile, sample analysis, claim check, and human activation path already existed. Generated provenance is refused unless `approveAsVoiceSample` is true. Phase 24B added an empty corpus import, measurable draft statistics, and a two-run comparison plan that refuses a model call. The humanizer skill was not added to generation.
+- Branch. `work/ui-modernize`, merged to main at the owner's request on 2026-11-29. Not deployed.
+- Evidence. `docs/product-discovery/PHASE-24-VOICE.md` and `voice-corpus.import.json` (`samples` is empty). Hermetic Node 20 run of the voice corpus, eval, comparison, and rubric tests: 15 pass, 0 fail. Earlier style tests: 33 pass, 0 fail. A fixture claim check returned `unsupportedCount` 1. That is not a creator baseline.
+- Next action. The owner supplies real samples and a spending cap. Keep activation on `activateStyleProfile`. Do not generate before that.
+- Verified. 2026-11-29.
 
 ## CF-CI
 

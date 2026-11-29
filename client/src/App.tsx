@@ -257,10 +257,19 @@ function AppShell() {
             is what the route-change focus move targets (see `Router`). It does
             not enter the tab order.
           */}
-          <main id="main-content" tabIndex={-1} className="flex-1 overflow-hidden">
-            <Suspense fallback={<RouteFallback />}>
-              <Router />
-            </Suspense>
+          <main id="main-content" tabIndex={-1} className="flex-1 overflow-hidden min-h-0">
+            {/*
+              The capture button is fixed to the viewport, so padding at the
+              end of a page does not move it off the content currently on
+              screen. This box is shorter than the viewport by the button's
+              reach, including the home-indicator inset. The button sits in
+              the gap.
+            */}
+            <div className="h-[calc(100%-5.5rem-env(safe-area-inset-bottom))] min-h-0">
+              <Suspense fallback={<RouteFallback />}>
+                <Router />
+              </Suspense>
+            </div>
           </main>
           <QuickCapture />
         </div>

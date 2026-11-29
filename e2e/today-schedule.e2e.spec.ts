@@ -94,7 +94,16 @@ test.describe("Phase 28.2F — Today + Schedule Consolidation", () => {
     await page.goto("/today");
     await expect(page.locator('[data-testid="page-header-today"]')).toBeVisible();
     await assertNoHorizontalScroll(page);
-    await expect(page.locator('[data-testid="button-quick-action-create"]')).toBeVisible();
+    await expect(page.locator('[data-testid="button-today-create"]')).toBeVisible();
+    await expect(page.locator('[data-testid="button-quick-action-sources"]')).toBeVisible();
+    await expect(page.locator('[data-testid="button-quick-action-agent"]')).toBeVisible();
+    await expect(page.locator('[data-testid="button-quick-action-capture"]')).toBeVisible();
+    await expect(page.locator('[data-testid="button-quick-action-create"]')).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Create something" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Draft a post" })).toHaveCount(0);
+    if (await page.getByText("Nothing scheduled for today").count()) {
+      await expect(page.getByText("Nothing is queued for today.")).toBeVisible();
+    }
   });
 
   test("Journey I: mobile Schedule (390x844) has no horizontal scroll and tabs are reachable", async ({ page }) => {

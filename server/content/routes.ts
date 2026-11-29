@@ -2292,11 +2292,13 @@ export function createContentRouter(deps: ContentApiDeps): Router {
 
   const requestStyleAnalysisBody = z.object({
     regenerate: z.boolean().optional(),
+    approveAsVoiceSample: z.boolean().optional(),
   });
 
   const requestCorpusAnalysisBody = z.object({
     referenceIds: z.array(z.number().int().positive()).min(1).max(40),
     regenerate: z.boolean().optional(),
+    approveAsVoiceSample: z.boolean().optional(),
   });
 
   router.post("/references/:id/style-analysis", async (req, res, next) => {
@@ -2308,7 +2310,11 @@ export function createContentRouter(deps: ContentApiDeps): Router {
     try {
       const body = requestStyleAnalysisBody.parse(req.body ?? {});
       const userId = requireOwnerId(req);
-      const { analysis, created } = await requestStyleAnalysis(userId, { referenceId: id, regenerate: body.regenerate }, deps.style);
+      const { analysis, created } = await requestStyleAnalysis(
+        userId,
+        { referenceId: id, regenerate: body.regenerate, approveAsVoiceSample: body.approveAsVoiceSample },
+        deps.style,
+      );
       if (analysis.status === "requested") {
         try {
           await deps.enqueueStyleAnalysis(analysis);
@@ -2390,7 +2396,7 @@ export function createContentRouter(deps: ContentApiDeps): Router {
       const userId = requireOwnerId(req);
       const { analysis, created } = await requestStyleAnalysis(
         userId,
-        { referenceIds: body.referenceIds, regenerate: body.regenerate },
+        { referenceIds: body.referenceIds, regenerate: body.regenerate, approveAsVoiceSample: body.approveAsVoiceSample },
         deps.style,
       );
       if (analysis.status === "requested") {

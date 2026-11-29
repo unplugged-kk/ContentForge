@@ -21,6 +21,7 @@ import {
   validateStyleObservation,
   InvalidAuthoredContentError,
   InvalidStyleObservationError,
+  voiceSampleBlockReason,
   type AuthoredSourceType,
   type StyleObservation,
   type StyleConfidence,
@@ -343,6 +344,11 @@ export interface RequestStyleAnalysisInput {
   /** Explicit re-analysis — never triggered by duplicate delivery. */
   regenerate?: boolean;
   regenerationNonce?: string;
+  /**
+   * Lets a generated or human-edited artifact be analysed as a voice sample.
+   * This does not activate the resulting profile.
+   */
+  approveAsVoiceSample?: boolean;
 }
 
 export function styleAnalysisIdempotencyKey(input: {
@@ -407,6 +413,10 @@ export async function requestStyleAnalysis(
     if (reference.isActive === false) {
       throw new StyleServiceInputError([`reference ${reference.id} is inactive`]);
     }
+    const voiceBlock = voiceSampleBlockReason(reference.provenance);
+    if (voiceBlock && input.approveAsVoiceSample !== true) {
+      throw new StyleServiceInputError([`reference ${reference.id}: ${voiceBlock}`]);
+    }
     let normalized: string;
     try {
       normalized = normalizeAuthoredText(reference.rawContent ?? "");
@@ -444,6 +454,7 @@ export async function requestStyleAnalysis(
       analysisVersion: STYLE_ANALYSIS_VERSION,
       kind,
       frozenReferences: frozen,
+      voiceSampleApproval: input.approveAsVoiceSample === true ? "explicit" : "creator_source",
     },
     idempotencyKey,
     correlationId: `${sourceContentHash.slice(0, 16)}-${Date.now().toString(36)}`,

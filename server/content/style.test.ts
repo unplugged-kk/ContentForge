@@ -15,6 +15,7 @@ import {
   registerStyleAnalyzer,
   resetStyleAnalyzers,
   validateStyleObservation,
+  voiceSampleBlockReason,
   InvalidAuthoredContentError,
   InvalidStyleObservationError,
   StyleAnalyzerNotRegisteredError,
@@ -26,6 +27,7 @@ import {
   runStyleAnalysis,
   styleAnalysisIdempotencyKey,
   ReferenceNotFoundError,
+  StyleServiceInputError,
   type StyleServiceDeps,
   type StyleStoragePort,
 } from "./styleService";
@@ -270,6 +272,15 @@ function memoryStyleStorage(overrides: Partial<StyleStoragePort> = {}): StyleSto
   return store;
 }
 
+describe("voice sample provenance", () => {
+  it("treats pasted creator text as eligible and generated text as blocked", () => {
+    assert.equal(voiceSampleBlockReason("pasted_text"), null);
+    assert.equal(voiceSampleBlockReason(null), null);
+    assert.match(voiceSampleBlockReason("generated") ?? "", /generated/);
+    assert.match(voiceSampleBlockReason("human_edit") ?? "", /human_edit/);
+  });
+});
+
 describe("requestStyleAnalysis — owner isolation and validation before any durable row", () => {
   it("rejects a reference that does not belong to the caller", async () => {
     const storage = memoryStyleStorage();
@@ -296,6 +307,51 @@ describe("requestStyleAnalysis — owner isolation and validation before any dur
     assert.equal(first.created, true);
     assert.equal(second.created, false);
     assert.equal(storage.analyses.length, 1);
+  });
+
+  it("rejects generated and human-edited provenance before any analysis row", async () => {
+    const storage = memoryStyleStorage();
+    await storage.insertReference({
+      userId: 1,
+      rawContent: "a".repeat(50),
+      sourceType: "manual",
+      title: null,
+      provenance: "generated",
+    });
+    await storage.insertReference({
+      userId: 1,
+      rawContent: "b".repeat(50),
+      sourceType: "manual",
+      title: null,
+      provenance: "human_edit",
+    });
+    await assert.rejects(
+      () => requestStyleAnalysis(1, { referenceId: 1 }, { storage }),
+      StyleServiceInputError,
+    );
+    await assert.rejects(
+      () => requestStyleAnalysis(1, { referenceId: 2 }, { storage }),
+      StyleServiceInputError,
+    );
+    assert.equal(storage.analyses.length, 0);
+  });
+
+  it("an explicit voice-sample approval records the decision and does not activate a profile", async () => {
+    const storage = memoryStyleStorage();
+    await storage.insertReference({
+      userId: 1,
+      rawContent: "a".repeat(50),
+      sourceType: "manual",
+      title: null,
+      provenance: "generated",
+    });
+    const { analysis } = await requestStyleAnalysis(
+      1,
+      { referenceId: 1, approveAsVoiceSample: true },
+      { storage },
+    );
+    assert.equal(analysis.requestSnapshot.voiceSampleApproval, "explicit");
+    assert.equal(storage.profiles.length, 0);
   });
 
   it("explicit regenerate produces a DIFFERENT analysis row for the same content", async () => {

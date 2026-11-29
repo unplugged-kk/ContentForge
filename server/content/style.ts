@@ -90,6 +90,19 @@ export const authoredSourceTypeEnum = z.enum([
 ]);
 export type AuthoredSourceType = z.infer<typeof authoredSourceTypeEnum>;
 
+/**
+ * Provenance values that are model output or an edit of model output.
+ * They are not creator writing until the caller explicitly approves the
+ * sample. Activation of a style profile stays a separate human action.
+ */
+const GENERATED_VOICE_PROVENANCE = new Set(["generated", "artifact", "ai", "model", "human_edit"]);
+
+export function voiceSampleBlockReason(provenance: string | null | undefined): string | null {
+  const value = (provenance ?? "").trim().toLowerCase();
+  if (!GENERATED_VOICE_PROVENANCE.has(value)) return null;
+  return `provenance ${value} is generated or edited output, not creator writing`;
+}
+
 export { STYLE_ANALYSIS_VERSION } from "./styleStats";
 
 export interface AuthoredContent {

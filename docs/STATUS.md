@@ -1,6 +1,13 @@
 # ContentForge status
 
-Verified 2026-11-28 from `git` and GitHub Actions. This file is the current snapshot. If it disagrees with an older doc, trust this file for "where we are" and the older doc for history.
+Verified 2026-11-29 for the UI branch, and 2026-11-28 for CI. This file is the current snapshot. If it disagrees with an older doc, trust this file for "where we are" and the older doc for history.
+
+## UI modernization
+
+- The owner asked on 2026-11-29 to merge `work/ui-modernize` into main. Not deployed.
+- Baseline, audit, and a proposed design direction are in `docs/ui-modernization/` and root `DESIGN.md`.
+- Product edits: the capture-button scrollport inset in `client/src/App.tsx`, Manage beside Today's Schedule, and one header create action on Today. Tokens are unchanged.
+- Phase 24 voice is in the same merge and is not complete. See `docs/product-discovery/PHASE-24-VOICE.md`. The corpus file has no samples. Live comparison is blocked until the owner supplies writing, a price, a spending cap, and provider approval.
 
 `script/agent-context.sh sync` prints the branch. It warns only when commits since `origin/main` change a product path and this file does not mention that commit.
 

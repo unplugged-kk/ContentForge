@@ -538,10 +538,11 @@ export function createContentForgeTools(deps: AgentDomainDeps): ToolDefinition[]
     },
     {
       name: "analyze_reference_content",
-      description: "Queue style analysis for an explicitly selected, frozen reference set. Does not generate content.",
+      description: "Queue style analysis for an explicitly selected, frozen reference set. Generated or edited provenance is refused unless approveAsVoiceSample is true. That flag does not activate the profile.",
       inputSchema: z.object({
         referenceIds: z.array(positiveId).min(1).max(40),
         regenerate: z.boolean().optional(),
+        approveAsVoiceSample: z.boolean().optional(),
       }),
       access: "write",
       ownerScoped: true,
@@ -1522,7 +1523,11 @@ async function analyzeReferenceContent(
     const referenceIds = (input.referenceIds as number[]) ?? [];
     const { analysis, created } = await requestStyleAnalysis(
       ctx.ownerId,
-      { referenceIds, regenerate: input.regenerate === true },
+      {
+        referenceIds,
+        regenerate: input.regenerate === true,
+        approveAsVoiceSample: input.approveAsVoiceSample === true,
+      },
       deps.style,
     );
     if (analysis.status === "requested") await deps.enqueueStyleAnalysis(analysis);

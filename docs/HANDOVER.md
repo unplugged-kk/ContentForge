@@ -1,6 +1,24 @@
 # Handover
 
-Written 2026-11-28. The previous handover is [`archive/HANDOVER-2026-11-11.md`](archive/HANDOVER-2026-11-11.md). The root [`../HANDOVER.md`](../HANDOVER.md) is the 2026-11-11 marketing-site note, not this file.
+Written 2026-11-29. The previous handover is the CI section below. The older archive is [`archive/HANDOVER-2026-11-11.md`](archive/HANDOVER-2026-11-11.md). The root [`../HANDOVER.md`](../HANDOVER.md) is the 2026-11-11 marketing-site note, not this file.
+
+## Current session, UI modernization
+
+The owner asked on 2026-11-29 to commit `work/ui-modernize` and merge it into main. The tree includes the Today layout edits in `client/src/App.tsx` and `client/src/pages/today.tsx`, plus `DESIGN.md` and `docs/ui-modernization/`. It also includes the Phase 24 voice files: `server/content/style.ts`, `styleService.ts`, `style.test.ts`, `voiceRubric.ts`, `voiceCorpus.ts`, `voiceEval.ts`, `voiceComparison.ts`, `voiceProposal.ts` and their tests, `server/content/routes.ts`, `server/agent/tools.ts`, `docs/product-discovery/PHASE-24-VOICE.md`, and `voice-corpus.import.json`. Do not deploy. Do not treat Phase 24 as complete. The voice corpus is empty and no spending cap is set.
+
+The dev server for the baseline is `npm run dev` on port 5050, because port 5000 is AirPlay. It used `DOTENV_CONFIG_PATH=/dev/null`, the e2e database `127.0.0.1:5433/contentforge_e2e`, and the placeholder model key. A first process was killed in case it had loaded `.env`. The migrator logged that it applied migrations on that e2e database. Demo seed stayed off. No research query was submitted. No publish was attempted.
+
+Fixture account email `ui-baseline@example.test`. The password is not in the repo. The capture script was deleted after the run.
+
+Read next, in order. `docs/ui-modernization/DECISIONS.md`, `IMPLEMENTATION_STATUS.md`, `END_TO_END_VALIDATION.md`. Manage sits beside "Today's Schedule". The scrollport in `client/src/App.tsx` is `5.5rem` shorter than the viewport. Today has one filled create action. Do not reskin `client/src/index.css`. Do not replace the inset with end-of-page padding. Do not put the three removed create buttons back.
+
+`stash@{0}` `phase-33.7 wip` was not opened. The owner checklist from the CI work is unchanged.
+
+## Current session, Phase 24 voice
+
+Not complete. Read `docs/product-discovery/PHASE-24-VOICE.md`. Generated and human-edited provenance is refused as a voice sample unless `approveAsVoiceSample` is true. That flag does not activate a style profile. The humanizer skill was not wired into generation.
+
+Phase 24B added the corpus import, the measurable evaluation, and the comparison guard. The checked-in corpus has no samples. No model call ran. Node 20 hermetic run of `voiceCorpus.test.ts`, `voiceEval.test.ts`, `voiceComparison.test.ts`, and `voiceRubric.test.ts`: 15 pass, 0 fail. The earlier `style.test.ts` run was 33 pass, 0 fail, and those files were not changed in 24B. The full unit suite and `make test-db` were not re-run. No commit.
 
 ## Current session, CI stabilization
 

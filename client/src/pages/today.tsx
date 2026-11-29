@@ -215,10 +215,7 @@ export default function TodayPage() {
               description="Nothing needs your attention right now."
               testId="empty-attention"
               action={
-                <div className="flex gap-2">
-                  <Button asChild size="sm" variant="outline"><Link href="/create">Create something</Link></Button>
-                  <Button asChild size="sm" variant="outline"><Link href="/sources">Research a topic</Link></Button>
-                </div>
+                <Button asChild size="sm" variant="outline"><Link href="/sources">Research a topic</Link></Button>
               }
             />
           ) : (
@@ -259,7 +256,7 @@ export default function TodayPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Today's Schedule */}
           <section className="space-y-3" data-testid="section-today-schedule">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
               <h2 className="text-base font-medium tracking-tight">Today's Schedule</h2>
               <Button asChild variant="outline" size="sm" className="text-xs h-8"><Link href="/schedule">Manage</Link></Button>
             </div>
@@ -278,8 +275,7 @@ export default function TodayPage() {
               <EmptyState
                 icon={Clock}
                 title="Nothing scheduled for today"
-                description="Draft a new post or let the Agent build content."
-                action={<Button asChild size="sm" variant="outline"><Link href="/create">Draft a post</Link></Button>}
+                description="Nothing is queued for today."
               />
             ) : (
               <div className="space-y-2">
@@ -375,13 +371,7 @@ export default function TodayPage() {
         {/* Quick Actions */}
         <section className="space-y-3" data-testid="today-quick-actions">
           <h2 className="text-base font-medium tracking-tight">Quick Actions</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Button asChild variant="outline" className="h-auto flex-col items-start gap-1 p-4" data-testid="button-quick-action-create">
-              <Link href="/create">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Create</span>
-              </Link>
-            </Button>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Button asChild variant="outline" className="h-auto flex-col items-start gap-1 p-4" data-testid="button-quick-action-sources">
               <Link href="/sources">
                 <Database className="h-4 w-4 text-primary" />
