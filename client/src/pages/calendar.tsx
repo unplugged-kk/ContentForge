@@ -250,7 +250,7 @@ export default function CalendarPage({ hideHeader = false }: { hideHeader?: bool
         </div>
       )}
 
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-4" tabIndex={0} aria-label="Calendar">
         {isLoading ? (
           <div className="grid grid-cols-7 gap-1">
             {Array.from({ length: 35 }).map((_, i) => (

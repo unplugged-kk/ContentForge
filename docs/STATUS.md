@@ -4,7 +4,7 @@ Verified 2026-11-29 for the UI branch, and 2026-11-28 for CI. This file is the c
 
 ## UI modernization
 
-- The owner asked on 2026-11-29 to merge `work/ui-modernize` into main. Not deployed.
+- Merged to `origin/main` at `9405ff0` on 2026-11-29. Not deployed. A follow-up makes the calendar scroll region keyboard-focusable after the local Playwright run.
 - Baseline, audit, and a proposed design direction are in `docs/ui-modernization/` and root `DESIGN.md`.
 - Product edits: the capture-button scrollport inset in `client/src/App.tsx`, Manage beside Today's Schedule, and one header create action on Today. Tokens are unchanged.
 - Phase 24 voice is in the same merge and is not complete. See `docs/product-discovery/PHASE-24-VOICE.md`. The corpus file has no samples. Live comparison is blocked until the owner supplies writing, a price, a spending cap, and provider approval.
