@@ -6,10 +6,10 @@ Verified 2026-11-28 from `git` and GitHub Actions. This file is the current snap
 
 ## Product tip
 
-- `origin/main` is `0d67957fc6b06c491e5f9688fb8c1035867ce38a`, the merge of pull request 8. Pull request 7 remains `ae8ced249b48b64551d8a1776bdc4cba19eb289d`.
+- `origin/main` is `747a9667a5fd640ea48659f6f9c9d25a7c85ed0b`, the merge of [pull request 9](https://github.com/unplugged-kk/ContentForge/pull/9) on 2026-11-28. Pull request 8 remains `0d67957`. Pull request 7 remains `ae8ced2`.
 - Actions on that tip: [run 46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392). Unit, database, and Playwright failed. Live E2E was still running when this page was written. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded.
-- The fix branch is `work/ci-stabilize` at `aef2e6d`, cut from `0d67957`. `6c8b158` is the first fix. The review follow-up is `1e722b4`. It is not merged.
-- Actions on `aef2e6d` passed. Push run [46157258330](https://github.com/unplugged-kk/ContentForge/actions/runs/46157258330) and pull-request run [46157261624](https://github.com/unplugged-kk/ContentForge/actions/runs/46157261624): unit, database, Playwright, and live e2e all succeeded. Migration Guard also passed. `origin/main` is still the older red tip until the owner merges [pull request 9](https://github.com/unplugged-kk/ContentForge/pull/9).
+- The CI fixes landed in that merge. First fix `6c8b158`. Review follow-up `1e722b4`. Branch tip that was merged: `a8db37e`.
+- Actions on `aef2e6d` and again on `a8db37e` passed unit, database, Playwright, live e2e, and Migration Guard. The push run for `a8db37e` is [46158494302](https://github.com/unplugged-kk/ContentForge/actions/runs/46158494302). The pull-request run is [46158500124](https://github.com/unplugged-kk/ContentForge/actions/runs/46158500124).
 
 ## Tests
 
@@ -39,14 +39,14 @@ Local evidence is on `work/ci-stabilize` before that branch was pushed. Actions 
 Done means merged, not "CI is green".
 
 - Merged: productization increments INC-01 through INC-10, the six backlog gaps in `341ef67`, and the security commits `203a95d` and `b762d54`. Detail is in [`product-discovery/BACKLOG.md`](product-discovery/BACKLOG.md).
-- Current: `CF-CI` is green on `work/ci-stabilize` at `aef2e6d`. It is not merged. `origin/main` stays red until the owner merges pull request 9.
+- Current: `CF-CI` is merged to `origin/main` at `747a966`. The owner checklist is the remaining work.
 - Owner checklist, separate from the coding backlog: [`CHECKLIST.md`](CHECKLIST.md). Founder sessions, the NULL `user_id` backfill, one restore drill, branch protection, and xQuick terms. The agent does not run the backfill.
 - Deferred: Jev flags, MCP server, Agent Reach, multi-tenant billing. Decision `DEC-08`.
 - Inactive: marketing-site visual match. Last number on file is 46% on 2026-11-11 in the root [`../HANDOVER.md`](../HANDOVER.md). Not remeasured.
 
 ## Next action
 
-The owner decides whether to merge pull request 9. Do not deploy, and do not publish. Owner steps stay on the owner checklist.
+Owner checklist in [`CHECKLIST.md`](CHECKLIST.md). Do not deploy, and do not publish.
 
 ## Docs that are easy to misread
 
