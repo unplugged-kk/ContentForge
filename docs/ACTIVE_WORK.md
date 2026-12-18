@@ -14,6 +14,7 @@ Last verified: 2026-11-29.
 | CF-PROD Productization | Merged | No active owner | Do not reopen INC-01 to INC-10. |
 | CF-M3 Founder pilot | Owner checklist | Owner | Sessions, NULL backfill, restore drill, branch protection, and xQuick terms. Do not deploy. |
 | CF-GOV Agent context | Done for this repo | This session, reviewed | Use `script/agent-context.sh sync` before the next task. Next task is CF-CI. |
+| CF-TSC TypeScript check on main | One-line fix on `inf/fix-voiceeval-map-iterator-type-error-on-main-4621`. Not merged | This session | Review and merge. Do not deploy. |
 | CF-DEFER Jev, MCP, Agent Reach, billing | Deferred | Nobody | Leave them. Decision DEC-08. |
 | CF-SITE Marketing site visual match | Inactive | Unassigned | Last measured 46% on 2026-11-11. Recheck only if the owner asks. |
 | Video Factory | Not reconciled | Unassigned | Read `~/git/video-factory/AGENTS.md` before any edit. |
@@ -78,6 +79,18 @@ Last verified: 2026-11-29.
 - Status. Blocked on the owner. Not started in this session.
 - Next action. Owner decides if red CI blocks session 1.
 - Verified. 2026-11-28, runbook file present. Sessions not executed.
+
+## CF-TSC
+
+- Objective. `npm run check` exits 0 on main, so the Unit Tests and E2E Tests jobs reach their test steps.
+- Why. On `68dc6ed`, `tsc` failed at `server/content/voiceEval.ts(217,23)` (TS2802). `tsconfig.json` sets no `target`, so `for...of` over `counts.values()` is refused. Both jobs stopped at "TypeScript check" and no hermetic unit test ran.
+- Status. Fixed on the branch below. Not merged.
+- Branch. `inf/fix-voiceeval-map-iterator-type-error-on-main-4621`, one commit on top of `68dc6ed`.
+- Done. `repeatedTrigrams` in `server/content/voiceEval.ts` iterates `Array.from(counts.values())`. This is the same change as Content Platform commit `6e60602`. `tsconfig.json` is unchanged. `tsc` reports no other iterator error in the files it checks (it excludes `*.test.ts`).
+- Remaining. Actions on the pull request. The speech test fix is a separate branch.
+- Risk. Low. The loop counts values above 1 and returns the same number. A later `for...of` over a `Map` or `Set` fails the same way until the target changes.
+- Next action. Merge. Do not deploy.
+- Verified. 2026-12-18, Node 24.22.1. `npm run check` exit 2 with one error before, exit 0 after. `npm run test:unit`: 1325 tests, 1323 pass, 1 fail (macOS speech test, separate branch), 1 skipped.
 
 ## CF-GOV
 

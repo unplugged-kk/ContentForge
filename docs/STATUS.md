@@ -33,6 +33,10 @@ Local evidence is on `work/ci-stabilize` before that branch was pushed. Actions 
 | Live E2E on `ae8ced2` | [run 46132320299](https://github.com/unplugged-kk/ContentForge/actions/runs/46132320299) | 173 pass, 20 fail. Classified in [`BUGS.md`](BUGS.md). The `0d67957` live job was still running. |
 | Migration Guard on `0d67957` | [run 46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) | Success. |
 
+## TypeScript check
+
+`npm run check` (`tsc`) failed on `68dc6ed` with one error, `server/content/voiceEval.ts(217,23)` TS2802. `tsconfig.json` sets no `target`, so `for...of` over a `Map` iterator is refused. `repeatedTrigrams` now loops over `Array.from(counts.values())`, as Content Platform commit `6e60602` does. The count it returns is unchanged. Branch `inf/fix-voiceeval-map-iterator-type-error-on-main-4621`, not merged. Verified 2026-12-18 on Node 24.22.1, not Node 20: `npm run check` exited 2 with that one error before the change and 0 after. `npm run test:unit`: 1325 tests, 1323 pass, 1 fail, 1 skipped. The one failure is the macOS speech test in `server/content/mediaProviderContract.test.ts` (`spawn ffmpeg ENOENT`). It is fixed on the pull request 10 branch and skips off macOS. The Actions run on the pull request is the acceptance.
+
 ## Working tree at discovery
 
 `site/postiz-*.ts` is committed and still not mounted. It is an older marketing-site variant. The live pages are `site/home.ts` and `site/agent.ts`.
