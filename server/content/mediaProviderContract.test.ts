@@ -138,6 +138,7 @@ describe("media provider contract certification", () => {
     const provider = createMacosSayProvider({
       MACOS_SAY_ENABLED: "true",
       MACOS_SAY_VOICES: "Samantha",
+      PATH: process.env.PATH,
     });
     const output = await provider.generate({
       kind: "audio",

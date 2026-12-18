@@ -11,6 +11,7 @@ Last verified: 2026-11-29.
 | CF-UI UI modernization | Today has one create action. Owner asked to merge `work/ui-modernize` | This session | Do not redesign unreviewed pages. Do not deploy. |
 | CF-VOICE Phase 24 | Not complete. Corpus empty. Comparison blocked. Included in the same merge | This session | Wait for creator samples and a spending cap. Do not generate. |
 | CF-CI CI on origin/main | Merged at `747a966` | Owner | Owner checklist. Do not deploy. |
+| CF-SPEECH Standalone speech test | One-line test fix on `inf/fix-contentforge-standalone-speech-test-3b05`. Not merged | This session | Review and merge. The `npm run check` failure on `68dc6ed` is fixed on main at `876b774`. |
 | CF-PROD Productization | Merged | No active owner | Do not reopen INC-01 to INC-10. |
 | CF-M3 Founder pilot | Owner checklist | Owner | Sessions, NULL backfill, restore drill, branch protection, and xQuick terms. Do not deploy. |
 | CF-GOV Agent context | Done for this repo | This session, reviewed | Use `script/agent-context.sh sync` before the next task. Next task is CF-CI. |
@@ -57,6 +58,18 @@ Last verified: 2026-11-29.
 - Risk. A local pass is not the Actions result. `npm run test:db` without `TEST_DATABASE_URL` skips suites and still exits 0. `make test-db` sets the URL.
 - Next action. Owner checklist. Do not deploy. Do not publish.
 - Verified. 2026-11-28. Push run [46157258330](https://github.com/unplugged-kk/ContentForge/actions/runs/46157258330) and pull-request run [46157261624](https://github.com/unplugged-kk/ContentForge/actions/runs/46157261624) on `aef2e6d`: unit, database, Playwright, and live e2e all passed. Migration Guard passed. Playwright was 276 passed, 2 skipped, 1 flaky.
+
+## CF-SPEECH
+
+- Objective. The standalone `server/content/mediaProviderContract.test.ts` speech test passes on a macOS host that has a working `ffmpeg`.
+- Why. The test built the macOS Say provider without `PATH`. The provider forwards only `PATH`, `HOME` and `TMPDIR` to its children, so `ffmpeg` was not found (`spawn ffmpeg ENOENT`). Content Platform commit `6e60602` added `PATH: process.env.PATH` to the same call.
+- Status. Fixed on the branch below with that one line. Not merged.
+- Branch. `inf/fix-contentforge-standalone-speech-test-3b05`, on top of `876b774`.
+- Done. Failure reproduced on `68dc6ed`, then 19 of 20 standalone runs passed with the line. The twentieth stalled in macOS `say` for the provider's five-minute timeout. Sixty `say` calls outside the test did not stall.
+- Remaining. Nothing in code. `npm run check` failed on `68dc6ed` at `server/content/voiceEval.ts(217,23)` (a `Map` iterator under the default TypeScript target), so the Unit Tests and E2E Tests jobs failed before any test ran. That is fixed separately on main at `876b774` (CF-TSC), and this branch is rebased on it.
+- Risk. The speech test skips off macOS, so Actions never runs it. A host with only an x86_64 `ffmpeg` and no Rosetta fails with `spawn Unknown system error -86` after this fix.
+- Next action. Merge. Do not deploy.
+- Verified. 2026-12-18, local run on Node 24.22.1, not Node 20.
 
 ## CF-PROD
 
