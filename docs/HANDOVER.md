@@ -4,7 +4,7 @@ Written 2026-11-29. The previous handover is the CI section below. The older arc
 
 ## Current session, standalone speech test
 
-Written 2026-12-18. Branch `inf/fix-contentforge-standalone-speech-test-3b05`, one commit, rebased onto `876b774`. Not merged, not deployed. The change adds `PATH: process.env.PATH` to the provider environment in `server/content/mediaProviderContract.test.ts`, as Content Platform commit `6e60602` does. Nothing else from that commit was taken.
+Written 2026-12-18. Branch `inf/fix-contentforge-standalone-speech-test-3b05`, rebased onto `876b774`. Not merged, not deployed. The change adds `PATH: process.env.PATH` to the provider environment in `server/content/mediaProviderContract.test.ts`, as Content Platform commit `6e60602` does. Nothing else from that commit was taken.
 
 Reproduced first: the hermetic standalone run failed with `spawn ffmpeg ENOENT`. This host's only `ffmpeg` on `PATH` is `/usr/local/bin/ffmpeg`, an x86_64 build, and Rosetta is not installed, so after the fix it fails with `spawn Unknown system error -86` (bad CPU type). The `~/.local/bin/ffmpeg` link points at a Nix store path that no longer exists. A native build exists at `/nix/store/4g0p92cxhj4yyhap80i8q0z2i0ba87in-ffmpeg-headless-8.1.3-bin/bin`, and the checks below put it first on `PATH`.
 
