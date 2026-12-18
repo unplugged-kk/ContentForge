@@ -17,6 +17,11 @@ Verified 2026-11-29 for the UI branch, and 2026-11-28 for CI. This file is the c
 - Actions on that tip: [run 46154619392](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619392). Unit, database, and Playwright failed. Live E2E was still running when this page was written. Migration Guard [46154619382](https://github.com/unplugged-kk/ContentForge/actions/runs/46154619382) succeeded.
 - The CI fixes landed in that merge. First fix `6c8b158`. Review follow-up `1e722b4`. Branch tip that was merged: `a8db37e`.
 - Actions on `aef2e6d` and again on `a8db37e` passed unit, database, Playwright, live e2e, and Migration Guard. The push run for `a8db37e` is [46158494302](https://github.com/unplugged-kk/ContentForge/actions/runs/46158494302). The pull-request run is [46158500124](https://github.com/unplugged-kk/ContentForge/actions/runs/46158500124).
+- Actions on `68dc6ed` ([run 46242502312](https://github.com/unplugged-kk/ContentForge/actions/runs/46242502312)): Unit Tests and E2E Tests failed at "TypeScript check", so the hermetic unit tests did not run. Database tests, Live E2E and Migration Guard passed. The cause is `server/content/voiceEval.ts(217,23)`, not the speech test.
+
+## Standalone speech test
+
+`server/content/mediaProviderContract.test.ts` "produces and validates real local speech" now passes `PATH` to the macOS Say provider, which forwards only `PATH`, `HOME` and `TMPDIR` to `say` and `ffmpeg`. Before, it failed with `spawn ffmpeg ENOENT`. It skips off macOS, so Actions does not run it. Branch `inf/fix-contentforge-standalone-speech-test-3b05`, not merged. Verified 2026-12-18 on Node 24.22.1 with an arm64 `ffmpeg` first on `PATH`: 19 of 20 standalone runs passed, and one stalled in `say`. `npm run test:unit`: 1325 tests, 1324 pass, 0 fail, 1 skipped.
 
 ## Tests
 

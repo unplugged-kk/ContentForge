@@ -2,6 +2,16 @@
 
 Written 2026-11-29. The previous handover is the CI section below. The older archive is [`archive/HANDOVER-2026-11-11.md`](archive/HANDOVER-2026-11-11.md). The root [`../HANDOVER.md`](../HANDOVER.md) is the 2026-11-11 marketing-site note, not this file.
 
+## Current session, standalone speech test
+
+Written 2026-12-18. Branch `inf/fix-contentforge-standalone-speech-test-3b05`, one commit, rebased onto `876b774`. Not merged, not deployed. The change adds `PATH: process.env.PATH` to the provider environment in `server/content/mediaProviderContract.test.ts`, as Content Platform commit `6e60602` does. Nothing else from that commit was taken.
+
+Reproduced first: the hermetic standalone run failed with `spawn ffmpeg ENOENT`. This host's only `ffmpeg` on `PATH` is `/usr/local/bin/ffmpeg`, an x86_64 build, and Rosetta is not installed, so after the fix it fails with `spawn Unknown system error -86` (bad CPU type). The `~/.local/bin/ffmpeg` link points at a Nix store path that no longer exists. A native build exists at `/nix/store/4g0p92cxhj4yyhap80i8q0z2i0ba87in-ffmpeg-headless-8.1.3-bin/bin`, and the checks below put it first on `PATH`.
+
+Commands, all on Node 24.22.1 (CI uses Node 20), hermetic flags copied from `npm run test:unit`: the standalone file failed on `68dc6ed` even with the native `ffmpeg` on `PATH`, and passed in 19 of 20 runs with the fix. Run 5 of the first ten stalled in `/usr/bin/say` until the provider's five-minute timeout; 60 `say` calls without the provider, with and without `PATH`, did not stall. `npm run test:unit` with the native `ffmpeg` first: 1325 tests, 1324 pass, 0 fail, 1 skipped. `tsc --noEmit` failed at `server/content/voiceEval.ts(217,23)` on `68dc6ed`, which is why Actions failed there. That is fixed on main at `876b774`, in its own change, and this branch is rebased on it. `make test-db` and Playwright were not run locally.
+
+Next action: merge this change.
+
 ## Current session, UI modernization
 
 Merged to `origin/main` at `9405ff0` on 2026-11-29. Local `make e2e` on Node 20: 273 passed, 3 failed, 1 flaky, 2 skipped. The calendar contrast failures were the scroll region `.overflow-auto.p-4` on the Calendar tab; the follow-up gives that region `tabIndex={0}` and the spec then passed 5/5. Discover intake failed with `no_sourced_evidence` while the server logged that provider `default` had no API key. `e2e/agent-publish.e2e.spec.ts` timed out once and passed on retry. `make e2e-live` was not run. The tree includes the Today layout edits in `client/src/App.tsx` and `client/src/pages/today.tsx`, plus `DESIGN.md` and `docs/ui-modernization/`. It also includes the Phase 24 voice files: `server/content/style.ts`, `styleService.ts`, `style.test.ts`, `voiceRubric.ts`, `voiceCorpus.ts`, `voiceEval.ts`, `voiceComparison.ts`, `voiceProposal.ts` and their tests, `server/content/routes.ts`, `server/agent/tools.ts`, `docs/product-discovery/PHASE-24-VOICE.md`, and `voice-corpus.import.json`. Do not deploy. Do not treat Phase 24 as complete. The voice corpus is empty and no spending cap is set.
