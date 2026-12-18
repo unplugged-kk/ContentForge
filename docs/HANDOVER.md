@@ -38,6 +38,14 @@ Targeted Playwright after `npm run build`, with the test encryption key and empt
 
 `stash@{0}` `phase-33.7 wip` was not opened.
 
+## Current session, TypeScript check
+
+Written 2026-12-18. Branch `inf/fix-voiceeval-map-iterator-type-error-on-main-4621`, one commit on `68dc6ed`. Not merged, not deployed. The change wraps the iterator in `repeatedTrigrams` (`server/content/voiceEval.ts`) as `Array.from(counts.values())`, the same fix Content Platform commit `6e60602` made. Nothing else from that commit was taken, and `tsconfig.json` is unchanged.
+
+Reproduced first: `npm run check` on `68dc6ed` exited 2 with `voiceEval.ts(217,23): error TS2802`, the only error. After the change it exits 0. A scratch script ran `evaluateVoiceDraft` on three drafts and matched values worked out by hand (`shipped the fix` repeated three times gives 3, six distinct words gives 0, empty gives 0). `npm run test:unit` on Node 24.22.1, not Node 20: 1325 tests, 1323 pass, 1 fail, 1 skipped. The failure is the macOS speech test (`spawn ffmpeg ENOENT`), which the speech-test branch fixes and which skips off macOS. `make test-db` and Playwright were not run here. Actions on the pull request is the acceptance.
+
+Merge order does not matter. This branch and the speech-test branch edit the same three docs in different places. If the second to merge conflicts, keep both sections.
+
 ## Owner-only NULL user_id backfill
 
 The agent does not run this. There is no migration that assigns these rows on deploy. Expected row count is unknown until the owner runs the read-only count. Do not invent the count.

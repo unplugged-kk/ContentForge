@@ -214,7 +214,7 @@ function repeatedTrigrams(text: string): number {
     counts.set(gram, (counts.get(gram) ?? 0) + 1);
   }
   let repeated = 0;
-  for (const count of counts.values()) {
+  for (const count of Array.from(counts.values())) {
     if (count > 1) repeated += 1;
   }
   return repeated;
